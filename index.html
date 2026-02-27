@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hussein Hafez | Master Hub</title>
+    <style>
+        :root {
+            --black: #050505;
+            --cyan: #00f2ff;
+            --yellow: #fdf001;
+            --card-bg: #111;
+            --border: #222;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--black);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* القائمة الجانبية */
+        .sidebar {
+            width: 280px;
+            background: #000;
+            border-left: 2px solid var(--cyan);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 {
+            color: var(--yellow);
+            font-size: 1.2rem;
+            text-align: center;
+            border-bottom: 2px solid var(--cyan);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #888;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(0, 242, 255, 0.1);
+            color: var(--cyan);
+            border-right: 4px solid var(--yellow);
+        }
+
+        /* المنطقة الرئيسية */
+        .main-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at top right, #0d1a1f, #050505);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.8);
+        }
+
+        .content-area {
+            padding: 30px;
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-bottom: 70px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .info-card {
+            background: rgba(0, 242, 255, 0.05);
+            border: 1px dashed var(--cyan);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            color: #ccc;
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+
+        .info-card b { color: var(--yellow); }
+
+        .search-box-wrapper {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 25px;
+            border: 1px solid var(--border);
+            text-align: center;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.8);
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        input[type="text"], input[type="number"], select {
+            flex-grow: 1;
+            padding: 18px 25px;
+            border-radius: 15px;
+            border: 2px solid var(--cyan);
+            background: #000;
+            color: var(--cyan);
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        option { background: #000; color: #fff; }
+
+        .btn-search {
+            background: var(--yellow);
+            color: #000;
+            border: none;
+            padding: 0 30px;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-search:hover { background: var(--cyan); box-shadow: 0 0 20px var(--cyan); }
+
+        .rights-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: rgba(0,0,0,0.95);
+            color: var(--yellow);
+            text-align: center;
+            padding: 12px;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .currency-res {
+            font-size: 1.5rem;
+            color: var(--yellow);
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid var(--cyan);
+            border-radius: 15px;
+            display: none;
+            background: rgba(0, 242, 255, 0.05);
+        }
+
+        /* نافذة العرض الداخلية لويكيبيديا */
+        .iframe-container {
+            margin-top: 25px;
+            border: 2px solid var(--cyan);
+            border-radius: 15px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .iframe-header {
+            background: var(--cyan);
+            color: #000;
+            padding: 10px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; flex-direction: row; overflow-x: auto; border-left: none; border-bottom: 2px solid var(--cyan); padding: 10px; }
+            .sidebar h2 { display: none; }
+            .nav-item { font-size: 0.75rem; padding: 10px; margin: 0 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>HAFIZ HUB</h2>
+        <div class="nav-item active" onclick="showSec(event, 'main-search')">🌐 ابحث عن أي شيء</div>
+        <div class="nav-item" onclick="showSec(event, 's-currency')">💰 محول العملات العالمي</div>
+        
+        <div class="nav-item" onclick="showSec(event, 's-chem')">🧪 الكيمياء</div>
+        <div class="nav-item" onclick="showSec(event, 's-phys')">⚡ الفيزياء</div>
+        <div class="nav-item" onclick="showSec(event, 's-bio')">🧬 الأحياء</div>
+
+        <div class="nav-item" onclick="showSec(event, 's1')">⚡ منقذ الامتحانات</div>
+        <div class="nav-item" onclick="showSec(event, 's2')">🔐 الأمن السيبراني</div>
+        <div class="nav-item" onclick="showSec(event, 's3')">🧠 حل الرياضيات</div>
+        <div class="nav-item" onclick="showSec(event, 's4')">🔬 القاموس العلمي</div>
+        <div class="nav-item" onclick="showSec(event, 's5')">🏃 صحة الطالب</div>
+        <div class="nav-item" onclick="showSec(event, 's6')">📅 الجدول الذكي</div>
+        <div class="nav-item" onclick="showSec(event, 's7')">🤖 مساعد المدرسة</div>
+        <div class="nav-item" onclick="showSec(event, 's8')">🏅 حافز الإنجاز</div>
+        <div class="nav-item" onclick="showSec(event, 's9')">⏳ مراقب التركيز</div>
+        <div class="nav-item" onclick="showSec(event, 's10')">🤝 خدمة المجتمع</div>
+        
+        <div class="nav-item" onclick="showSec(event, 'cv')" style="color: var(--yellow); margin-top: 10px; border-top: 1px solid #333;">👤 سيرة المطور</div>
+    </div>
+
+    <div class="main-container">
+        <div class="header">
+            <span id="title-text" style="font-weight: bold; color: var(--cyan);">ابحث عن أي شيء</span>
+            <span style="color:var(--yellow); font-family: monospace;">H.H.A | Fifth Scientific</span>
+        </div>
+
+        <div class="content-area">
+            
+            <div id="main-search" class="section active">
+                <div class="info-card">💡 <b>نبذة:</b> هذا المحرك الرئيسي ينقلك لنتائج جوجل العالمية.</div>
+                <div class="search-box-wrapper">
+                    <h1 style="font-size: 2.5rem; margin-bottom: 10px; color: var(--yellow);">ابحث عن <span style="color:var(--cyan)">أي شيء</span></h1>
+                    <div class="search-input-group">
+                        <input type="text" id="global-q" placeholder="ادخل سؤالك أو موضوع البحث هنا...">
+                        <button class="btn-search" onclick="runGlobalSearch()">بحث شامل</button>
+                    </div>
+                    <div id="global-res"></div>
+                </div>
+            </div>
+
+            <div id="s-currency" class="section">
+                <h1>💰 محول العملات الشامل إلى الدينار العراقي</h1>
+                <div class="info-card">📊 <b>تنبيه:</b> أسعار الصرف مبرمجة تقريبياً لعام 2026.</div>
+                <div class="search-box-wrapper">
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <input type="number" id="amount" placeholder="أدخل المبلغ المراد تحويله...">
+                        <select id="currency-type">
+                            <optgroup label="العملات الأكثر تداولاً">
+                                <option value="1500">الدولار الأمريكي (USD)</option>
+                                <option value="1620">اليورو (EUR)</option>
+                                <option value="1900">الجنيه الإسترليني (GBP)</option>
+                                <option value="408">الدرهم الإماراتي (AED)</option>
+                                <option value="400">الريال السعودي (SAR)</option>
+                            </optgroup>
+                            <optgroup label="العملات العربية">
+                                <option value="4880">الدينار الكويتي (KWD)</option>
+                                <option value="2115">الدينار الأردني (JOD)</option>
+                                <option value="30">الجنيه المصري (EGP)</option>
+                            </optgroup>
+                            <optgroup label="باقي دول العالم">
+                                <option value="1100">الدولار الكندي (CAD)</option>
+                                <option value="10">الين الياباني (JPY)</option>
+                            </optgroup>
+                        </select>
+                        <button class="btn-search" style="padding: 15px;" onclick="convertCurrency()">احسب الآن بالدينار العراقي</button>
+                    </div>
+                    <div id="currency-result" class="currency-res"></div>
+                </div>
+            </div>
+
+            <div id="s-chem" class="section">
+                <h1>🧪 قسم الكيمياء</h1>
+                <div class="info-card">⚗️ <b>ملاحظة:</b> ابحث هنا عن العناصر الكيميائية والتفاعلات لتظهر النتيجة بداخل الصفحة.</div>
+                <div class="search-box-wrapper">
+                    <div class="search-input-group">
+                        <input type="text" id="q-chem" placeholder="ابحث عن عنصر (مثال: أوكسجين)...">
+                        <button class="btn-search" onclick="wikiSearch('q-chem', 'res-chem')">بحث علمي</button>
+                    </div><div id="res-chem"></div>
+                </div>
+            </div>
+
+            <div id="s-phys" class="section">
+                <h1>⚡ قسم الفيزياء</h1>
+                <div class="search-box-wrapper">
+                    <div class="search-input-group">
+                        <input type="text" id="q-phys" placeholder="ابحث عن قانون أو عالم (مثال: نيوتن)...">
+                        <button class="btn-search" onclick="wikiSearch('q-phys', 'res-phys')">بحث علمي</button>
+                    </div><div id="res-phys"></div>
+                </div>
+            </div>
+
+            <div id="s-bio" class="section">
+                <h1>🧬 قسم الأحياء</h1>
+                <div class="search-box-wrapper">
+                    <div class="search-input-group">
+                        <input type="text" id="q-bio" placeholder="ابحث عن مصطلح أحيائي (مثال: خلية)...">
+                        <button class="btn-search" onclick="wikiSearch('q-bio', 'res-bio')">بحث علمي</button>
+                    </div><div id="res-bio"></div>
+                </div>
+            </div>
+            
+            <div id="s4" class="section">
+                <h1>🔬 القاموس العلمي</h1>
+                <div class="search-box-wrapper">
+                    <div class="search-input-group">
+                        <input type="text" id="q4" placeholder="المصطلح العلمي...">
+                        <button class="btn-search" onclick="wikiSearch('q4', 'res4')">بحث في الموسوعة</button>
+                    </div><div id="res4"></div>
+                </div>
+            </div>
+
+            <div id="s1" class="section"><h1>⚡ منقذ الامتحانات</h1><div class="search-box-wrapper"><div class="search-input-group"><input type="text" id="q1" placeholder="ابحث عن موضوع للمراجعة..."><button class="btn-search" onclick="googleSearch('q1', 'res1')">بحث في Google</button></div><div id="res1"></div></div></div>
+            <div id="s2" class="section"><h1>🔐 الأمن السيبراني</h1><div class="search-box-wrapper"><div class="search-input-group"><input type="text" id="q2" placeholder="ابحث عن مصطلح أمني..."><button class="btn-search" onclick="googleSearch('q2', 'res2')">بحث في Google</button></div><div id="res2"></div></div></div>
+            <div id="s3" class="section"><h1>🧠 حل الرياضيات</h1><div class="search-box-wrapper"><div class="search-input-group"><input type="text" id="q3" placeholder="ابحث عن قانون رياضي..."><button class="btn-search" onclick="googleSearch('q3', 'res3')">بحث في Google</button></div><div id="res3"></div></div></div>
+            <div id="s5" class="section"><h1>🏃 صحة الطالب</h1><div class="search-box-wrapper"><div class="search-input-group"><input type="text" id="q5" placeholder="ابحث عن نصيحة صحية..."><button class="btn-search" onclick="googleSearch('q5', 'res5')">بحث في Google</button></div><div id="res5"></div></div></div>
+            <div id="s6" class="section"><h1>📅 الجدول الذكي</h1><div class="search-box-wrapper"><div class="search-input-group"><input type="text" id="q6" placeholder="تنظيم الوقت..."><button class="btn-search" onclick="googleSearch('q6', 'res6')">بحث في Google</button></div><div id="res6"></div></div></div>
+            <div id="s7" class="section"><h1>🤖 مساعد المدرسة</h1><div class="search-box-wrapper"><div class="search-input-group"><input type="text" id="q7" placeholder="مصادر دراسية..."><button class="btn-search" onclick="googleSearch('q7', 'res7')">بحث في Google</button></div><div id="res7"></div></div></div>
+            <div id="s8" class="section"><h1>🏅 حافز الإنجاز</h1><div class="search-box-wrapper"><div class="search-input-group"><input type="text" id="q8" placeholder="تطوير الذات..."><button class="btn-search" onclick="googleSearch('q8', 'res8')">بحث في Google</button></div><div id="res8"></div></div></div>
+            <div id="s9" class="section"><h1>⏳ مراقب التركيز</h1><div class="search-box-wrapper"><div class="search-input-group"><input type="text" id="q9" placeholder="تقنيات التركيز..."><button class="btn-search" onclick="googleSearch('q9', 'res9')">بحث في Google</button></div><div id="res9"></div></div></div>
+            <div id="s10" class="section"><h1>🤝 خدمة المجتمع</h1><div class="search-box-wrapper"><div class="search-input-group"><input type="text" id="q10" placeholder="أعمال تطوعية..."><button class="btn-search" onclick="googleSearch('q10', 'res10')">بحث في Google</button></div><div id="res10"></div></div></div>
+
+            <div id="cv" class="section">
+                <div class="card" style="border-right: 5px solid var(--yellow); padding:25px; background:rgba(255,255,255,0.03); border-radius:15px; text-align:right;">
+                    <h2>حسين حافظ عبدالله</h2>
+                    <p><span style="color:var(--yellow)">المرحلة:</span> الخامس العلمي</p>
+                    <p><span style="color:var(--yellow)">المدرسة:</span> إعدادية عراق الجديد</p>
+                    <p><b>نبذة المطور:</b> مبرمج شغوف يسعى لتحويل التحديات التقنية إلى حلول برمجية تخدم المجتمع العراقي.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="rights-footer">
+            Developed by: <b>Hussein Hafez</b> © 2026 | All Rights Reserved
+        </div>
+    </div>
+
+    <script>
+        // التبديل بين الأقسام
+        function showSec(e, id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(e) e.currentTarget.classList.add('active');
+            const titleText = e ? e.currentTarget.innerText : "الرئيسية";
+            document.getElementById('title-text').innerText = titleText.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|\p{Emoji_Presentation}|\p{Emoji}\uFE0F/gu, '').trim() + " | حسين حافظ";
+        }
+
+        // 1. محول العملات
+        function convertCurrency() {
+            const amount = document.getElementById('amount').value;
+            const rate = document.getElementById('currency-type').value;
+            const resBox = document.getElementById('currency-result');
+            if(!amount || amount <= 0) { alert("يرجى إدخال مبلغ صحيح"); return; }
+            const result = (amount * rate).toLocaleString();
+            resBox.style.display = "block";
+            resBox.innerHTML = `القيمة الإجمالية: <br> <span style="font-size: 2rem; color:white;">${result}</span> دينار عراقي`;
+        }
+
+        // 2. محرك البحث الرئيسي (يفتح جوجل خارجياً)
+        function runGlobalSearch() {
+            const q = document.getElementById('global-q').value;
+            const res = document.getElementById('global-res');
+            if(!q) return;
+            res.innerHTML = `<div class="card" style="margin-top:20px; text-align:center; border:1px solid var(--cyan); padding:15px; border-radius:10px;">
+                <h4 style="color: #fff;">تم تجهيز البحث الشامل عن: ${q}</h4>
+                <a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" style="color:var(--black); background: var(--cyan); font-weight: bold; text-decoration:none; padding:10px 20px; border-radius:10px; display: inline-block; margin-top: 10px;">انقر هنا لفتح النتائج 🌐</a>
+            </div>`;
+        }
+
+        // 3. الأقسام الأخرى (تفتح جوجل خارجياً)
+        function googleSearch(inId, resId) {
+            const q = document.getElementById(inId).value;
+            const res = document.getElementById(resId);
+            if(!q) return;
+            res.innerHTML = `<div class="card" style="margin-top:20px; text-align:center; border:1px solid var(--yellow); padding:15px; border-radius:10px; background: rgba(253, 240, 1, 0.05);">
+                <h4 style="color: #fff;">نتائج القسم لـ: ${q}</h4>
+                <a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" style="color:var(--black); background: var(--yellow); font-weight: bold; text-decoration:none; padding:10px 20px; border-radius:10px; display: inline-block; margin-top: 10px;">عرض النتائج في Google 🌐</a>
+            </div>`;
+        }
+
+        // 4. الأقسام العلمية (تفتح ويكيبيديا داخل الصفحة)
+        function wikiSearch(inId, resId) {
+            const q = document.getElementById(inId).value;
+            const res = document.getElementById(resId);
+            if(!q) return;
+            res.innerHTML = `
+            <div class="iframe-container">
+                <div class="iframe-header">نتائج البحث الفورية لـ: "${q}"</div>
+                <iframe src="https://ar.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(q)}" 
+                        width="100%" 
+                        height="450px" 
+                        style="border:none; background:#fff;">
+                </iframe>
+            </div>`;
+        }
+    </script>
+</body>
+</html>
